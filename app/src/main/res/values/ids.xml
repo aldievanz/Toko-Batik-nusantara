@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="imgProduct" type="id" />
+    <item name="tvProductName" type="id" />
+    <item name="tvProductPrice" type="id" />
+    <item name="tvProductStock" type="id" />
+    <item name="tvProductDescription" type="id" />
+    <item name="btnBack" type="id" />
+    <item name="imgProfilePicture" type="id" />
+    <item name="tvUsername" type="id" />
+    <item name="tvEmail" type="id" />
+    <item name="btnEditProfile" type="id" />
+    <item name="btnChangePassword" type="id" />
+    <item name="btnOrderHistory" type="id" />
+    <item name="btnContactUs" type="id" />
+    <item name="btnLogout" type="id" />
+</resources>
