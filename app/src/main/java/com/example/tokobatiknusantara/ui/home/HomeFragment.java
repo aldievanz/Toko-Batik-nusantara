@@ -3,12 +3,12 @@ package com.example.tokobatiknusantara.ui.home;
 import static com.example.tokobatiknusantara.ServerAPI.BASE_URL_Image;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -18,9 +18,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Spinner;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,13 +32,12 @@ import com.example.tokobatiknusantara.Product;
 import com.example.tokobatiknusantara.RetrofitClientInstance;
 import com.example.tokobatiknusantara.ServerAPI;
 import com.example.tokobatiknusantara.databinding.FragmentHomeBinding;
+import com.example.tokobatiknusantara.Kategori;
 
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -55,13 +52,11 @@ public class HomeFragment extends Fragment {
 
     private HomeViewModel mViewModel;
     private TextView tvGreeting;
-    private RecyclerView rvProduk, rvBestSeller;
+    private RecyclerView rvBestSeller;
     private BestSellerAdapter bestSellerAdapter;
     private RegisterAPI registerAPI;
-    private Spinner spinnerKategori;
 
-    private List<Product> allProducts = new ArrayList<>();
-    private List<Product> filteredProducts = new ArrayList<>();
+    private LinearLayout ktPakaian, ktAksesoris, ktInterior, ktKerajinan;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -71,7 +66,6 @@ public class HomeFragment extends Fragment {
 
         loadProfile();
 
-        // Setup ImageSlider
         ImageSlider imageSlider = root.findViewById(R.id.imageSlider);
         ArrayList<SlideModel> slideModels = new ArrayList<>();
         slideModels.add(new SlideModel(R.drawable.banner1, ScaleTypes.CENTER_CROP));
@@ -79,21 +73,39 @@ public class HomeFragment extends Fragment {
         slideModels.add(new SlideModel(R.drawable.banner3, ScaleTypes.CENTER_CROP));
         imageSlider.setImageList(slideModels, ScaleTypes.CENTER_CROP);
 
-
         binding.rvBestSeller.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
         bestSellerAdapter = new BestSellerAdapter();
         binding.rvBestSeller.setAdapter(bestSellerAdapter);
 
-        // Retrofit API
         registerAPI = RetrofitClientInstance.getRetrofitInstance().create(RegisterAPI.class);
 
         loadBestSellerProducts();
 
+        ktPakaian = root.findViewById(R.id.ktpakaian);
+        ktAksesoris = root.findViewById(R.id.ktaksesoris);
+        ktInterior = root.findViewById(R.id.ktinterior);
+        ktKerajinan = root.findViewById(R.id.ttkerajinan);
+
+        setupCategoryListeners();
+
         return root;
     }
 
+    private void setupCategoryListeners() {
+        ktPakaian.setOnClickListener(v -> startCategoryActivity("Pakaian Batik"));
+        ktAksesoris.setOnClickListener(v -> startCategoryActivity("Aksesoris Batik"));
+        ktInterior.setOnClickListener(v -> startCategoryActivity("Produk Interior"));
+        ktKerajinan.setOnClickListener(v -> startCategoryActivity("Kerajinan Batik"));
+    }
+
+    private void startCategoryActivity(String category) {
+        Intent intent = new Intent(requireContext(), Kategori.class);
+        intent.putExtra("category", category);
+        startActivity(intent);
+    }
+
     private void loadProfile() {
-        Log.d("HomeFragment", "Loading profile...");
+        Log.d("HomeFragment", "Memuat profil...");
         SharedPreferences sharedPreferences = requireActivity()
                 .getSharedPreferences("user_session", Context.MODE_PRIVATE);
         String email = sharedPreferences.getString("email", "Guest@gmail.com");
@@ -127,7 +139,6 @@ public class HomeFragment extends Fragment {
 
             @Override
             public void onFailure(Call<ResponseBody> call, Throwable t) {
-//                binding.loadingProgressBar.setVisibility(View.GONE);
                 showError("Koneksi gagal: " + t.getMessage());
             }
         });
@@ -144,10 +155,10 @@ public class HomeFragment extends Fragment {
     }
 
     private void showError(String message) {
-        if (isAdded()) { // Check if the fragment is attached to an activity
+        if (isAdded()) {
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
         } else {
-            Log.e("ProfileFragment", "Fragment not attached to context. Error: " + message);
+            Log.e("HomeFragment", "Fragment tidak terpasang ke konteks. Error: " + message);
         }
     }
 
@@ -158,7 +169,7 @@ public class HomeFragment extends Fragment {
                 if (response.isSuccessful() && response.body() != null) {
                     bestSellerAdapter.setProductList(response.body());
                 } else {
-                    Toast.makeText(getContext(), "Gagal memuat best seller", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "Gagal memuat produk terlaris", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -168,7 +179,6 @@ public class HomeFragment extends Fragment {
             }
         });
     }
-
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
